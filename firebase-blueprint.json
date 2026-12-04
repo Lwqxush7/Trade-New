@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Authenticated user's private profile, active trading account selection, and UI theme preference.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "description": "Owner email address (PII).",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "activeAccountId": {
+          "type": "string",
+          "description": "Currently selected trading account ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "themePreference": {
+          "type": "string",
+          "description": "Preferred UI color theme.",
+          "enum": ["dark", "light"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "activeAccountId", "themePreference", "createdAt", "updatedAt"]
+    },
+    "TradingAccount": {
+      "title": "TradingAccount",
+      "description": "A virtual or prop-challenge trading account belonging to a user, storing balance, open positions, recent orders, and watchlist.",
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "description": "Unique account identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable trading account name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Account category.",
+          "enum": ["demo", "prop", "spot", "futures"]
+        },
+        "currency": {
+          "type": "string",
+          "description": "Account base currency.",
+          "enum": ["USD", "TRY", "EUR"]
+        },
+        "initialBalance": {
+          "type": "number",
+          "description": "Starting balance when account was created."
+        },
+        "balance": {
+          "type": "number",
+          "description": "Current available cash balance."
+        },
+        "positions": {
+          "type": "array",
+          "description": "Bounded list (max 50) of open positions."
+        },
+        "orders": {
+          "type": "array",
+          "description": "Bounded list (max 100) of closed trade journal records."
+        },
+        "watchlist": {
+          "type": "array",
+          "description": "Bounded list (max 60) of watched ticker symbols."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["accountId", "ownerUid", "name", "accountType", "currency", "initialBalance", "balance", "positions", "orders", "watchlist", "createdAt", "updatedAt"]
+    },
+    "WorkspacePreset": {
+      "title": "WorkspacePreset",
+      "description": "Saved terminal chart layout, active symbol, timeframe, and indicator preset.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "description": "Workspace document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Workspace preset name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "layout": {
+          "type": "string",
+          "description": "Chart grid layout identifier.",
+          "enum": ["1", "2", "4"]
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Active primary symbol.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "interval": {
+          "type": "string",
+          "description": "Active timeframe interval.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "indicators": {
+          "type": "array",
+          "description": "Bounded list (max 12) of active indicator keys."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["workspaceId", "ownerUid", "name", "layout", "symbol", "interval", "indicators", "createdAt", "updatedAt"]
+    },
+    "ChartStateSnapshot": {
+      "title": "ChartStateSnapshot",
+      "description": "Cloud-synced per-user chart drawings, price alerts, replay notes, and custom formula expression.",
+      "type": "object",
+      "properties": {
+        "stateId": {
+          "type": "string",
+          "description": "Snapshot document ID (e.g., default).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "drawings": {
+          "type": "array",
+          "description": "Bounded list (max 120) of serialized drawing objects."
+        },
+        "alerts": {
+          "type": "array",
+          "description": "Bounded list (max 60) of user price alert definitions."
+        },
+        "notes": {
+          "type": "array",
+          "description": "Bounded list (max 80) of chart/replay notes and bookmarks."
+        },
+        "customFormula": {
+          "type": "string",
+          "description": "Saved custom Pine-style overlay formula expression.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["stateId", "ownerUid", "drawings", "alerts", "notes", "customFormula", "createdAt", "updatedAt"]
+    },
+    "TestConnectionDoc": {
+      "title": "TestConnectionDoc",
+      "description": "Read-only health probe document for Firestore SDK startup connection verification.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "Connection status indicator.",
+          "maxLength": 32
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateProfile"
+      },
+      "description": "Private user profile PII and active trading account pointer; strictly owner-only."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": {
+        "$ref": "#/entities/TradingAccount"
+      },
+      "description": "User-owned multi-account trading portfolios (balances, positions, trade history, watchlist)."
+    },
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": {
+        "$ref": "#/entities/WorkspacePreset"
+      },
+      "description": "User-owned terminal workspace presets synced across sessions."
+    },
+    "/users/{userId}/chartstates/{stateId}": {
+      "schema": {
+        "$ref": "#/entities/ChartStateSnapshot"
+      },
+      "description": "User-owned cloud-synced chart drawings, alerts, notes, and custom indicator formula."
+    },
+    "/test/{docId}": {
+      "schema": {
+        "$ref": "#/entities/TestConnectionDoc"
+      },
+      "description": "Startup Firestore server connectivity verification document ('connection')."
+    }
+  }
+}
