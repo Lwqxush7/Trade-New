@@ -4346,3 +4346,284 @@ html[data-theme="light"] .hero-globe-stage .hero-hub-btn.active {
   white-space: nowrap;
 }
 
+/* ============================================================
+   OBSIDIAN-VIOLET / EMERALD FINTECH ELEVATION (v4)
+   ============================================================ */
+[data-theme="dark"] body {
+  background-color: #06060b;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% -12%, rgba(139, 92, 246, 0.24) 0%, rgba(124, 58, 237, 0.08) 46%, transparent 74%),
+    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.06) 0%, transparent 42%);
+  background-attachment: fixed;
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(6, 6, 11, 0.84);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+[data-theme="dark"] .tv-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 62% 54% at 50% -14%, rgba(167, 139, 250, 0.28) 0%, rgba(124, 58, 237, 0.14) 38%, rgba(6, 6, 11, 0) 72%),
+    linear-gradient(180deg, #07070e 0%, #06060b 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Cosmic violet eclipse arc + crisp geometric architectural grid */
+[data-theme="dark"] .tv-hero::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -54%;
+  width: min(1180px, 125vw);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 60%, rgba(6, 6, 11, 0.96) 57%, rgba(139, 92, 246, 0.34) 63.5%, rgba(216, 180, 254, 0.55) 64.4%, rgba(124, 58, 237, 0.14) 68%, transparent 74%);
+  opacity: 0.72;
+  z-index: 0;
+}
+
+[data-theme="dark"] .tv-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 18%, transparent 78%);
+  z-index: 0;
+}
+
+[data-theme="dark"] .tv-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-tv-pill {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ffffff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 8px 24px -8px rgba(124, 58, 237, 0.55);
+}
+
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-tv-pill:hover {
+  background: linear-gradient(135deg, #9f7aea 0%, #7c3aed 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.24) inset, 0 10px 28px -6px rgba(139, 92, 246, 0.68);
+}
+
+[data-theme="dark"] .home-ticker-bar {
+  background: rgba(11, 12, 18, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+/* Horizontal KPI Sparkline Strip (directly inspired by obsidian dashboard mockup) */
+.kpi-spark-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 18px 0 16px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+[data-theme="dark"] .kpi-spark-strip {
+  background: linear-gradient(180deg, rgba(16, 17, 26, 0.94) 0%, rgba(11, 12, 18, 0.96) 100%);
+  border-color: rgba(255, 255, 255, 0.085);
+}
+
+.kpi-spark-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  min-width: 0;
+  border-right: 1px solid var(--border-hairline);
+  background: transparent;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  text-align: left;
+  color: inherit;
+  transition: background-color 0.16s ease;
+}
+
+.kpi-spark-item:last-child {
+  border-right: 0;
+}
+
+.kpi-spark-clickable {
+  cursor: pointer;
+}
+
+.kpi-spark-clickable:hover {
+  background: rgba(139, 92, 246, 0.09);
+}
+
+.kpi-spark-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kpi-spark-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-spark-vals {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.kpi-spark-num {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.kpi-spark-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpi-spark-svg {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0.94;
+}
+
+.kpi-spark-svg svg {
+  width: 74px;
+  height: 28px;
+  display: block;
+}
+
+[data-theme="dark"] .pulse-kpi-card,
+[data-theme="dark"] .hero-card-live,
+[data-theme="dark"] .hero-globe-card,
+[data-theme="dark"] .tv-summary-card,
+[data-theme="dark"] .modal-card,
+[data-theme="dark"] .card {
+  background: linear-gradient(180deg, rgba(16, 17, 26, 0.92) 0%, rgba(11, 12, 18, 0.96) 100%);
+  border-color: rgba(255, 255, 255, 0.082);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset;
+}
+
+[data-theme="dark"] .pulse-breadth-fill {
+  background: linear-gradient(90deg, #7c3aed 0%, #10b981 100%);
+}
+
+@media (max-width: 1120px) {
+  .kpi-spark-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kpi-spark-item {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-spark-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 12px 0;
+  }
+  .kpi-spark-item {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .kpi-spark-item:last-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+  }
+  .kpi-spark-svg {
+    flex-basis: 54px;
+    width: 54px;
+  }
+  .kpi-spark-svg svg {
+    width: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-spark-item,
+  .btn-primary,
+  .btn-tv-pill {
+    transition: none !important;
+  }
+}
+
+[data-theme="dark"] #hero-globe-hubs button.active,
+[data-theme="dark"] .hero-globe-hubs .active,
+[data-theme="dark"] .hero-globe-hub.active,
+[data-theme="dark"] [data-globe-hub].active {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+  border-color: rgba(167, 139, 250, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -4px rgba(124, 58, 237, 0.6);
+}
+
+/* Unified brand-mark badge matching obsidian-violet/emerald identity */
+.brand-mark {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 68%, #10b981 100%) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 4px 14px -4px rgba(124, 58, 237, 0.65);
+}
+
+/* Light-theme WCAG AA contrast & surface refinement */
+[data-theme="light"] .kpi-spark-strip {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+[data-theme="light"] .kpi-spark-label {
+  color: #475569;
+}
+[data-theme="light"] .kpi-spark-sub {
+  color: #64748b;
+}
+[data-theme="light"] .kpi-spark-clickable:hover {
+  background: rgba(109, 40, 217, 0.06);
+}
+[data-theme="light"] #hero-globe-hubs button.active,
+[data-theme="light"] .hero-globe-hubs .active {
+  background: #6d28d9 !important;
+  border-color: #6d28d9 !important;
+  color: #ffffff !important;
+}
+[data-theme="light"] .pulse-breadth-fill {
+  background: linear-gradient(90deg, #6d28d9 0%, #059669 100%);
+}
+
+
+
+
+

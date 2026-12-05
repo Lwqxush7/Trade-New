@@ -188,7 +188,7 @@ function buildSparklineSVG(base, pct, width = 120, height = 34, withArea = false
   const safeBase = Number.isFinite(Number(base)) && Number(base) > 0 ? Number(base) : 100;
   const safePct = Number.isFinite(Number(pct)) ? Number(pct) : 0;
   const color = safePct >= 0 ? 'var(--up)' : 'var(--down)';
-  const strokeHex = safePct >= 0 ? '#089981' : '#f23645';
+  const strokeHex = safePct >= 0 ? '#10b981' : '#f43f5e';
   const pts = [];
   let val = safeBase * (safePct >= 0 ? 0.96 : 1.04);
   for (let i = 0; i < 16; i++) {
@@ -1015,6 +1015,102 @@ function highlightMatch(text, query) {
   }
 }
 
+function normalizeDrawingLineStyle(d) {
+  const style = d?.lineStyle || (d?.dashed ? 'dashed' : 'solid');
+  if (style === 'dashed') return '6 4';
+  if (style === 'dotted') return '2 3';
+  if (style === 'dashdot') return '9 3 2 3';
+  return '';
+}
+
+function isDrawingVisibleForTimeframe(d, tf = '15m') {
+  const vis = d?.tfVisibility || 'all';
+  if (vis === 'all') return true;
+  if (vis === 'custom' && Array.isArray(d?.customTFs) && d.customTFs.length > 0) {
+    return d.customTFs.includes(tf);
+  }
+  const intraday = ['1m', '3m', '5m', '10m', '15m', '30m', '45m', '1h', '2h', '4h'];
+  const swing = ['1h', '2h', '4h', '6h', '12h', '1d', '3d', '1w', '1M'];
+  if (vis === 'intraday') {
+    if (intraday.includes(tf)) return true;
+    const p = parseCustomTimeframe(tf);
+    return p ? p.sec <= 14400 : true;
+  }
+  if (vis === 'swing') {
+    if (swing.includes(tf)) return true;
+    const p = parseCustomTimeframe(tf);
+    return p ? p.sec >= 3600 : true;
+  }
+  return true;
+}
+
+function findNearestBarForTime(bars, targetTime) {
+  if (!Array.isArray(bars) || !bars.length || !Number.isFinite(Number(targetTime))) return null;
+  const t = Number(targetTime);
+  if (t <= bars[0].time) return bars[0];
+  const last = bars[bars.length - 1];
+  if (t >= last.time) return last;
+  let lo = 0;
+  let hi = bars.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const mt = bars[mid].time;
+    if (mt === t) return bars[mid];
+    if (mt < t) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return bars[Math.max(0, hi)];
+}
+
+function computeBidirectionalRangeSync(srcBars, srcRange, dstBars) {
+  if (!srcRange || !Number.isFinite(srcRange.from) || !Number.isFinite(srcRange.to)) return null;
+  const srcLen = Array.isArray(srcBars) ? srcBars.length : 0;
+  const dstLen = Array.isArray(dstBars) ? dstBars.length : 0;
+  if (srcLen < 2 || dstLen < 2) return null;
+
+  const span = Math.max(8, srcRange.to - srcRange.from);
+  const clampedFrom = Math.max(0, Math.min(srcLen - 1, Math.floor(srcRange.from)));
+  const clampedTo = Math.max(0, Math.min(srcLen - 1, Math.ceil(srcRange.to)));
+  const tFrom = srcBars[clampedFrom]?.time;
+  const tTo = srcBars[clampedTo]?.time;
+  const dstFirst = dstBars[0].time;
+  const dstLast = dstBars[dstLen - 1].time;
+
+  // Timestamp-aligned sync when windows overlap meaningfully
+  if (Number.isFinite(tFrom) && Number.isFinite(tTo) && tTo > tFrom && tTo >= dstFirst && tFrom <= dstLast) {
+    const srcStep = Math.max(1, srcBars[srcLen - 1].time - srcBars[srcLen - 2].time);
+    const dstStep = Math.max(1, dstBars[dstLen - 1].time - dstBars[dstLen - 2].time);
+    const findIdx = target => {
+      if (target <= dstFirst) return (target - dstFirst) / dstStep;
+      if (target >= dstLast) return (dstLen - 1) + (target - dstLast) / dstStep;
+      let lo = 0, hi = dstLen - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (dstBars[mid].time === target) return mid;
+        if (dstBars[mid].time < target) lo = mid + 1;
+        else hi = mid - 1;
+      }
+      const leftIdx = Math.max(0, hi);
+      const rightIdx = Math.min(dstLen - 1, leftIdx + 1);
+      const dt = Math.max(1, dstBars[rightIdx].time - dstBars[leftIdx].time);
+      return leftIdx + (target - dstBars[leftIdx].time) / dt;
+    };
+    const rightOvershootSec = Math.max(0, srcRange.to - (srcLen - 1)) * srcStep;
+    const leftUndershootSec = Math.max(0, -srcRange.from) * srcStep;
+    const fromIdx = findIdx(tFrom - leftUndershootSec);
+    const toIdx = findIdx(tTo + rightOvershootSec);
+    if (Number.isFinite(fromIdx) && Number.isFinite(toIdx) && toIdx - fromIdx >= 5) {
+      return { from: fromIdx, to: toIdx };
+    }
+  }
+
+  // Fallback: proportional right-gap sync
+  const rightGap = srcLen - srcRange.to;
+  const dstTo = Math.min(dstLen + 20, Math.max(8, dstLen - rightGap));
+  const dstFrom = dstTo - span;
+  return { from: dstFrom, to: dstTo };
+}
+
 const VALID_ROUTES = ['home', 'markets', 'exchanges', 'chart', 'auth'];
 
 const MACRO_COUNTRIES_DATA = [
@@ -1025,6 +1121,32 @@ const MACRO_COUNTRIES_DATA = [
   { id: 'JPN', name: 'Japonya', flag: 'JP', sym: 'NI225', rate: '%0.25', cpi: '%2.5', gdp: '%1.2', bond10y: '%1.06' },
   { id: 'CHN', name: 'Çin', flag: 'CN', sym: '000001', rate: '%3.10', cpi: '%0.4', gdp: '%4.8', bond10y: '%2.04' }
 ];
+
+function buildChartShareUrl({ symbol = 'BTCUSDT', interval = '15m', layout = '1' } = {}, baseUrl = '') {
+  const safeSym = String(symbol || 'BTCUSDT').toUpperCase().replace(/[^A-Z0-9!]/g, '').slice(0, 16) || 'BTCUSDT';
+  const safeTf = String(interval || '15m').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || '15m';
+  const validLayouts = new Set(['1', '2h', '2v', '3', '4']);
+  const safeLayout = validLayouts.has(String(layout)) ? String(layout) : '1';
+  const params = new URLSearchParams({ sym: safeSym, tf: safeTf, layout: safeLayout });
+  const prefix = baseUrl ? String(baseUrl).split('?')[0].split('#')[0] : '';
+  return `${prefix}?${params.toString()}#chart`;
+}
+
+function parseChartShareParams(searchStr = '') {
+  const qs = String(searchStr || '').replace(/^\?/, '');
+  if (!qs) return null;
+  const params = new URLSearchParams(qs);
+  const rawSym = params.get('sym');
+  const rawTf = params.get('tf');
+  const rawLayout = params.get('layout');
+  if (!rawSym && !rawTf && !rawLayout) return null;
+  const validLayouts = new Set(['1', '2h', '2v', '3', '4']);
+  return {
+    symbol: rawSym ? rawSym.toUpperCase().replace(/[^A-Z0-9!]/g, '').slice(0, 16) : null,
+    interval: rawTf ? rawTf.replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) : null,
+    layout: rawLayout && validLayouts.has(rawLayout) ? rawLayout : null
+  };
+}
 
 export {
   PLATFORM_CONFIG,
@@ -1069,5 +1191,11 @@ export {
   highlightMatch,
   VALID_ROUTES,
   MACRO_COUNTRIES_DATA,
-  nextSparkId
+  nextSparkId,
+  normalizeDrawingLineStyle,
+  isDrawingVisibleForTimeframe,
+  findNearestBarForTime,
+  computeBidirectionalRangeSync,
+  buildChartShareUrl,
+  parseChartShareParams
 };

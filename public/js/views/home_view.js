@@ -931,6 +931,111 @@ function updateHomeHeroAndTapeInPlace(forceRebuild = false) {
       spans[2].className = 'mono ' + (a.changePct >= 0 ? 'positive' : 'negative');
     }
   });
+
+  if (forceRebuild || !updateHomeHeroAndTapeInPlace._lastKpi || (Date.now() - updateHomeHeroAndTapeInPlace._lastKpi) > 2500) {
+    updateHomeHeroAndTapeInPlace._lastKpi = Date.now();
+    renderKpiSparkStrip();
+  }
+}
+
+function renderKpiSparkStrip() {
+  const wrap = document.getElementById('home-kpi-spark-strip');
+  if (!wrap) return;
+  const all = DataLayer.getAllAssets();
+  if (!all.length) return;
+
+  const breadth = computeMarketBreadthStats(all);
+  const upCount = breadth.advancers ?? all.filter(a => Number(a.changePct || 0) > 0).length;
+  const breadthPct = all.length ? Math.round((upCount / all.length) * 100) : 50;
+  const breadthDelta = breadthPct - 50;
+
+  const avgChg = all.reduce((sum, a) => sum + Number(a.changePct || 0), 0) / all.length;
+
+  const volatilities = all.map(a => {
+    const hi = Number(a.high24h || a.high || 0);
+    const lo = Number(a.low24h || a.low || 0);
+    const px = Number(a.price || 0);
+    if (hi > lo && px > 0) return ((hi - lo) / px) * 100;
+    return Math.abs(Number(a.changePct || 0)) * 1.4;
+  });
+  const avgVolPct = volatilities.reduce((s, v) => s + v, 0) / Math.max(1, volatilities.length);
+
+  const sortedByChg = [...all].sort((a, b) => Number(b.changePct || 0) - Number(a.changePct || 0));
+  const leader = sortedByChg[0];
+  const leaderChg = Number(leader?.changePct || 0);
+
+  const cryptoAssets = all.filter(a => a.category === 'crypto' || a.market === 'crypto' || /USDT$/i.test(a.symbol || ''));
+  const totalCryptoVol = cryptoAssets.reduce((sum, a) => sum + Number(a.volume24h || a.quoteVolume || a.volume || 0), 0);
+  const cryptoAvgChg = cryptoAssets.length
+    ? cryptoAssets.reduce((s, a) => s + Number(a.changePct || 0), 0) / cryptoAssets.length
+    : avgChg;
+
+  const items = [
+    {
+      label: 'Piyasa Genişliği',
+      value: `%${breadthPct}`,
+      sub: `${upCount}/${all.length} ↑`,
+      tone: breadthPct >= 50 ? 'positive' : 'negative',
+      sparkBase: breadthPct + 40,
+      sparkPct: breadthDelta === 0 ? 0.4 : breadthDelta * 0.18
+    },
+    {
+      label: 'Ort. 24s Değişim',
+      value: formatPct(avgChg),
+      sub: `${all.length} varlık`,
+      tone: avgChg >= 0 ? 'positive' : 'negative',
+      sparkBase: 100 + avgChg,
+      sparkPct: avgChg || 0.2
+    },
+    {
+      label: 'Ort. Volatilite',
+      value: `%${avgVolPct.toFixed(2)}`,
+      sub: avgVolPct >= 4 ? 'Yüksek' : avgVolPct >= 1.8 ? 'Orta' : 'Sakin',
+      tone: avgVolPct >= 4 ? 'negative' : 'positive',
+      sparkBase: Math.max(10, avgVolPct * 20),
+      sparkPct: avgVolPct >= 4 ? -avgVolPct * 0.4 : avgVolPct * 0.5
+    },
+    {
+      label: 'En Güçlü Varlık',
+      value: leader ? escapeHtml(leader.symbol) : '--',
+      sub: leader ? formatPct(leaderChg) : '',
+      tone: leaderChg >= 0 ? 'positive' : 'negative',
+      sparkBase: Number(leader?.price || 100),
+      sparkPct: leaderChg || 0.5,
+      openSym: leader?.symbol || ''
+    },
+    {
+      label: 'Aktif Kripto Hacmi',
+      value: totalCryptoVol > 0 ? `$${formatCompact(totalCryptoVol)}` : '--',
+      sub: `${cryptoAssets.length} çift`,
+      tone: cryptoAvgChg >= 0 ? 'positive' : 'negative',
+      sparkBase: 150,
+      sparkPct: cryptoAvgChg || 0.4
+    }
+  ];
+
+  wrap.innerHTML = items.map(it => {
+    const tag = it.openSym ? 'button' : 'div';
+    const extra = it.openSym
+      ? `type="button" class="kpi-spark-item kpi-spark-clickable" data-kpi-sym="${escapeHtml(it.openSym)}" title="${escapeHtml(it.openSym)} grafiğini aç"`
+      : 'class="kpi-spark-item"';
+    return `
+      <${tag} ${extra}>
+        <div class="kpi-spark-meta">
+          <span class="kpi-spark-label">${it.label}</span>
+          <div class="kpi-spark-vals">
+            <strong class="kpi-spark-num mono ${it.tone}">${it.value}</strong>
+            <span class="kpi-spark-sub mono">${it.sub}</span>
+          </div>
+        </div>
+        <div class="kpi-spark-svg" aria-hidden="true">${buildSparklineSVG(it.sparkBase, it.sparkPct, 74, 28, false)}</div>
+      </${tag}>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('[data-kpi-sym]').forEach(btn => {
+    btn.addEventListener('click', () => AppActions.openSymbolInChart?.(btn.getAttribute('data-kpi-sym')));
+  });
 }
 
 function renderHomeSessionsBar() {
@@ -1597,6 +1702,7 @@ function renderHomePage() {
   });
 
   updateHomeHeroAndTapeInPlace();
+  renderKpiSparkStrip();
   renderHomeSessionsBar();
   renderHomePulseBar();
   renderSuperchartsShowcase();
@@ -1616,9 +1722,11 @@ function renderHomePulseBar() {
   const wrap = document.getElementById('home-pulse-bar');
   if (!wrap) return;
   const all = DataLayer.getAllAssets();
-  const upCount = all.filter(a => a.changePct > 0.05).length;
-  const breadthPct = all.length ? Math.round((upCount / all.length) * 100) : 50;
   const scored = all.map(a => ({ ...a, m: DataLayer.computeAssetMetrics(a) }));
+  const avgRsi = scored.length
+    ? Math.round(scored.reduce((s, a) => s + Number(a.m.rsi ?? 50), 0) / scored.length)
+    : 50;
+  const rsiLabel = avgRsi >= 68 ? 'Aşırı Alım' : avgRsi <= 32 ? 'Aşırı Satım' : avgRsi >= 55 ? 'Pozitif İvme' : avgRsi <= 45 ? 'Zayıf İvme' : 'Nötr Bölge';
   const avgRating = scored.length ? Math.round(scored.reduce((s, a) => s + a.m.ratingScore, 0) / scored.length) : 50;
   const appetite = avgRating >= 62 ? 'Risk Açık (Boğa)' : avgRating <= 42 ? 'Temkinli (Ayı)' : 'Dengeli Akış';
   const topRvol = [...scored].sort((a, b) => b.m.rvol - a.m.rvol)[0];
@@ -1626,12 +1734,12 @@ function renderHomePulseBar() {
   wrap.innerHTML = `
     <div class="tv3-pulse-grid">
       <div class="pulse-kpi-card">
-        <span class="stat-label">Piyasa Genişliği (Yükselen)</span>
+        <span class="stat-label">Ort. Piyasa RSI (14)</span>
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-          <strong class="mono" style="font-size:16px;">%${breadthPct}</strong>
-          <span class="muted-tag mono">${upCount} / ${all.length} varlık</span>
+          <strong class="mono" style="font-size:16px;">${avgRsi}</strong>
+          <span class="muted-tag mono">${rsiLabel}</span>
         </div>
-        <div class="pulse-breadth-track"><div class="pulse-breadth-fill" style="width:${breadthPct}%;"></div></div>
+        <div class="pulse-breadth-track"><div class="pulse-breadth-fill" style="width:${Math.max(4, Math.min(100, avgRsi))}%;"></div></div>
       </div>
       <div class="pulse-kpi-card">
         <span class="stat-label">Küresel Risk İştahı</span>

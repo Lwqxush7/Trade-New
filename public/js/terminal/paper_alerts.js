@@ -1379,11 +1379,25 @@ const AlertsEngine = {
     }
   },
 
+  _clientScopeId: null,
+  getClientScopeId() {
+    if (!this._clientScopeId) {
+      const uid = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 24)
+        : `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+      this._clientScopeId = uid;
+    }
+    return this._clientScopeId;
+  },
+
   syncServerAlerts() {
     if (typeof fetch !== 'function') return;
     fetch('/api/alerts/sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-client-id': this.getClientScopeId()
+      },
       body: JSON.stringify({ alerts: this.alerts })
     }).catch(() => {});
   },

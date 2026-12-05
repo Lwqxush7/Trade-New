@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'apexchart-pwa-v1';
+const CACHE_VERSION = 'apexchart-pwa-v2';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
@@ -8,7 +8,11 @@ const APP_SHELL_URLS = [
   '/apple-touch-icon.png',
   '/public/css/tokens.css',
   '/public/css/layout.css',
-  '/public/css/terminal.css'
+  '/public/css/terminal.css',
+  '/public/js/core/config.js',
+  '/public/js/core/state.js',
+  '/public/js/core/data_layer.js',
+  '/public/js/app.js'
 ];
 
 self.addEventListener('install', event => {

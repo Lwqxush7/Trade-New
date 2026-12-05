@@ -7,7 +7,7 @@
   <meta name="description" content="ApexChart ile canlı kripto verileri, çoklu varlık piyasaları, dünya borsaları ve profesyonel teknik analiz grafik terminali." />
   <meta property="og:title" content="ApexChart — Finansal Piyasalar ve Canlı Grafik Terminali" />
   <meta property="og:description" content="ApexChart ile canlı kripto verileri, çoklu varlık piyasaları, dünya borsaları ve profesyonel teknik analiz grafik terminali." />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#06060b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -396,6 +396,9 @@
     </section>
 
     <div class="container">
+
+      <!-- CANLI PİYASA KPI SPARKLINE ŞERİDİ (OBSIDYEN FİNTECH) -->
+      <section id="home-kpi-spark-strip" class="kpi-spark-strip" aria-label="Canlı Piyasa Metrikleri"></section>
 
       <!-- CANLI KÜRESEL SEANSLAR & KILLZONE ŞERİDİ -->
       <section id="home-sessions-bar" class="section-block" aria-label="Küresel Borsa Seansları ve Killzones"></section>
@@ -1126,12 +1129,21 @@
           <div class="dropdown-anchor" style="display:inline-flex;align-items:center;gap:1px;">
             <button type="button" id="btn-sync-panes" class="tool-ctl-btn active" title="Çoklu Bölme Senkron Crosshair &amp; Zaman">Senkron</button>
             <button type="button" id="btn-sync-opts" class="tool-ctl-btn" style="padding:3px 4px;" title="Çoklu Bölme Senkron Seçenekleri" aria-label="Senkron Seçenekleri">▾</button>
-            <div id="sync-opts-menu" class="dropdown-menu fixed-popover" style="width:222px;">
+            <div id="sync-opts-menu" class="dropdown-menu fixed-popover" style="width:248px;">
               <div class="dropdown-title">Bölmeler Arası Senkronizasyon</div>
-              <label class="ind-option" style="cursor:pointer;"><span>Crosshair (Artı İmleç)</span><input type="checkbox" id="sync-opt-crosshair" checked style="accent-color:var(--accent);" /></label>
+              <label class="ind-option" style="cursor:pointer;"><span>Crosshair (Çift Yönlü İmleç)</span><input type="checkbox" id="sync-opt-crosshair" checked style="accent-color:var(--accent);" /></label>
               <label class="ind-option" style="cursor:pointer;"><span>Tarih / Yakınlaştırma Aralığı</span><input type="checkbox" id="sync-opt-range" checked style="accent-color:var(--accent);" /></label>
               <label class="ind-option" style="cursor:pointer;"><span>Zaman Dilimi (TF)</span><input type="checkbox" id="sync-opt-tf" style="accent-color:var(--accent);" /></label>
               <label class="ind-option" style="cursor:pointer;"><span>Sembol Değişimi</span><input type="checkbox" id="sync-opt-sym" style="accent-color:var(--accent);" /></label>
+              <label class="ind-option" style="cursor:pointer;"><span>Yatay Seviye Senkronu</span><input type="checkbox" id="sync-opt-drawings" checked style="accent-color:var(--accent);" /></label>
+              <div class="mega-divider"></div>
+              <div class="dropdown-title">Hızlı Çoklu Grafik İşlemleri</div>
+              <button type="button" id="btn-sync-mtf-preset" class="ind-option"><span>MTF 2×2 (5dk/15dk/1sa/4sa)</span><span class="mono" style="font-size:10px;color:var(--accent);">2×2</span></button>
+              <button type="button" id="btn-sync-apply-sym" class="ind-option"><span>Sembolü Tümüne Uygula</span><span>⇄</span></button>
+              <button type="button" id="btn-sync-apply-tf" class="ind-option"><span>Periyodu Tümüne Uygula</span><span>⏱</span></button>
+              <button type="button" id="btn-sync-fit-all" class="ind-option"><span>Tüm Bölmeleri Sığdır</span><span>⤢</span></button>
+              <button type="button" id="btn-sync-max-pane" class="ind-option"><span>Aktif Bölmeyi Büyüt / Küçült</span><span class="mono" style="font-size:10px;color:var(--text-muted);">Alt+↵</span></button>
+              <button type="button" id="btn-sync-share-url" class="ind-option"><span>Düzen Linkini Kopyala</span><span>🔗</span></button>
             </div>
           </div>
 
@@ -1572,6 +1584,12 @@
             </svg>
           </button>
           <span class="draw-sep"></span>
+          <button type="button" id="btn-tool-defaults" class="draw-tool-btn" title="Aktif Aracın Varsayılan Ayarları (TradingView Ayar Sekmesi)" aria-label="Araç varsayılan ayarları">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
           <button type="button" id="btn-toggle-fav-tools" class="draw-tool-btn active" title="Favori Çizim Araçları Çubuğunu Aç / Kapat" aria-label="Favori çizim çubuğu">★</button>
         </aside>
 
@@ -1706,6 +1724,7 @@
                   <button type="button" id="draw-copy-btn" class="tool-ctl-btn" style="padding:2px 6px;font-size:11px;" title="Panoya Kopyala (Ctrl+C)">Kopyala</button>
                   <button type="button" id="draw-clone-btn" class="tool-ctl-btn" style="padding:2px 6px;font-size:11px;" title="Seçili çizimi klonla (Ctrl+D)">Klonla</button>
                   <button type="button" id="draw-lock-btn" class="tool-ctl-btn" style="padding:2px 6px;font-size:11px;">Kilitle</button>
+                  <span id="draw-style-metric" class="draw-style-metric mono" style="display:none;"></span>
                   <button type="button" id="draw-copy-rr-btn" class="tool-ctl-btn" style="display:none;padding:2px 7px;font-size:11px;color:var(--accent);font-weight:700;" title="R:R ve SL/TP metriklerini panoya kopyala">R:R Kopyala</button>
                   <button type="button" id="draw-apply-rr-btn" class="tool-ctl-btn trading-only" style="display:none;padding:2px 7px;font-size:11px;color:var(--up);font-weight:700;">Emre Aktar</button>
                   <button type="button" id="draw-delete-btn" class="tool-ctl-btn" style="padding:2px 6px;font-size:11px;color:var(--down);" title="Sil (Delete)">Sil</button>
@@ -1745,18 +1764,27 @@
                   </select>
                   <select class="pane-mini-select" data-pane-type="1" aria-label="2. Bölme Grafik Türü">
                     <option value="candlestick" selected>Mum</option>
+                    <option value="hollow">Boş Mum</option>
+                    <option value="bar">OHLC</option>
                     <option value="heikin">Heikin</option>
                     <option value="renko">Renko</option>
                     <option value="line">Çizgi</option>
+                    <option value="stepline">Basamak</option>
                     <option value="area">Alan</option>
+                    <option value="baseline">Taban</option>
                   </select>
                   <select class="pane-mini-select" data-pane-ind="1" aria-label="2. Bölme Göstergesi">
                     <option value="none" selected>Gösterge</option>
                     <option value="ema21">EMA 21</option>
                     <option value="sma20">SMA 20</option>
+                    <option value="hma20">HMA 20</option>
+                    <option value="vwma20">VWMA 20</option>
+                    <option value="vwap">VWAP</option>
+                    <option value="supertrend">Supertrend</option>
                     <option value="bb">Bollinger</option>
                   </select>
                   <span id="pane-unit-1" class="muted-tag mono">USD</span>
+                  <span id="pane-ohlc-1" class="pane-ohlc-mini mono"></span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <button type="button" class="pane-promote-btn" data-pane-promote="1">Ana Grafik</button>
@@ -1792,18 +1820,27 @@
                   </select>
                   <select class="pane-mini-select" data-pane-type="2" aria-label="3. Bölme Grafik Türü">
                     <option value="candlestick" selected>Mum</option>
+                    <option value="hollow">Boş Mum</option>
+                    <option value="bar">OHLC</option>
                     <option value="heikin">Heikin</option>
                     <option value="renko">Renko</option>
                     <option value="line">Çizgi</option>
+                    <option value="stepline">Basamak</option>
                     <option value="area">Alan</option>
+                    <option value="baseline">Taban</option>
                   </select>
                   <select class="pane-mini-select" data-pane-ind="2" aria-label="3. Bölme Göstergesi">
                     <option value="none" selected>Gösterge</option>
                     <option value="ema21">EMA 21</option>
                     <option value="sma20">SMA 20</option>
+                    <option value="hma20">HMA 20</option>
+                    <option value="vwma20">VWMA 20</option>
+                    <option value="vwap">VWAP</option>
+                    <option value="supertrend">Supertrend</option>
                     <option value="bb">Bollinger</option>
                   </select>
                   <span id="pane-unit-2" class="muted-tag mono">USD</span>
+                  <span id="pane-ohlc-2" class="pane-ohlc-mini mono"></span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <button type="button" class="pane-promote-btn" data-pane-promote="2">Ana Grafik</button>
@@ -1839,18 +1876,27 @@
                   </select>
                   <select class="pane-mini-select" data-pane-type="3" aria-label="4. Bölme Grafik Türü">
                     <option value="candlestick" selected>Mum</option>
+                    <option value="hollow">Boş Mum</option>
+                    <option value="bar">OHLC</option>
                     <option value="heikin">Heikin</option>
                     <option value="renko">Renko</option>
                     <option value="line">Çizgi</option>
+                    <option value="stepline">Basamak</option>
                     <option value="area">Alan</option>
+                    <option value="baseline">Taban</option>
                   </select>
                   <select class="pane-mini-select" data-pane-ind="3" aria-label="4. Bölme Göstergesi">
                     <option value="none" selected>Gösterge</option>
                     <option value="ema21">EMA 21</option>
                     <option value="sma20">SMA 20</option>
+                    <option value="hma20">HMA 20</option>
+                    <option value="vwma20">VWMA 20</option>
+                    <option value="vwap">VWAP</option>
+                    <option value="supertrend">Supertrend</option>
                     <option value="bb">Bollinger</option>
                   </select>
                   <span id="pane-unit-3" class="muted-tag mono">USD</span>
+                  <span id="pane-ohlc-3" class="pane-ohlc-mini mono"></span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <button type="button" class="pane-promote-btn" data-pane-promote="3">Ana Grafik</button>
@@ -3519,106 +3565,227 @@
     </div>
   </div>
 
-  <!-- MODAL: ÇİZİM DETAY AYARLARI & ŞABLONLAR -->
+  <!-- MODAL: TRADINGVIEW TARZI 4 SEKMELİ ÇİZİM AYARLARI & ŞABLONLAR -->
   <div id="drawing-settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawing-settings-title">
-    <div class="modal-card" style="max-width:460px;">
+    <div class="modal-card ds-modal-card" style="max-width:520px;">
       <div class="modal-head">
-        <span id="drawing-settings-title">Çizim Koordinatları, Görünürlük &amp; Şablonlar</span>
-        <button type="button" class="icon-btn" data-close-modal="drawing-settings-modal" style="width:28px;height:28px;">✕</button>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span id="drawing-settings-title" style="font-weight:700;">Çizim Ayarları</span>
+          <span id="ds-mode-tag" class="muted-tag mono" style="font-size:11px;"></span>
+        </div>
+        <button type="button" id="ds-close-x" class="icon-btn" style="width:28px;height:28px;" aria-label="Kapat">✕</button>
       </div>
-      <div class="modal-body">
+      <div class="ds-tabs" role="tablist" aria-label="Çizim ayar sekmeleri">
+        <button type="button" class="ds-tab active" data-ds-tab="style" role="tab" aria-selected="true">Stil</button>
+        <button type="button" class="ds-tab" data-ds-tab="text" role="tab" aria-selected="false">Metin</button>
+        <button type="button" class="ds-tab" data-ds-tab="coords" role="tab" aria-selected="false">Koordinatlar</button>
+        <button type="button" class="ds-tab" data-ds-tab="vis" role="tab" aria-selected="false">Görünürlük</button>
+      </div>
+      <div class="modal-body" style="padding-top:14px;">
         <form id="drawing-settings-form">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <!-- SEKME 1: STİL -->
+          <div class="ds-pane active" data-ds-pane="style">
+            <div class="ds-row-grid-3">
+              <div class="form-group">
+                <label class="form-label" for="ds-color">Çizgi Rengi</label>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input type="color" id="ds-color" class="form-input" style="padding:3px;height:36px;width:54px;flex-shrink:0;" value="#8b5cf6" />
+                  <input type="text" id="ds-color-hex" class="form-input mono" style="font-size:11px;height:36px;" value="#8b5cf6" maxlength="9" aria-label="Renk HEX kodu" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ds-width">Kalınlık</label>
+                <select id="ds-width" class="form-input">
+                  <option value="0.5">0.5 px</option>
+                  <option value="1">1 px</option>
+                  <option value="1.5">1.5 px</option>
+                  <option value="2">2 px</option>
+                  <option value="3">3 px</option>
+                  <option value="4">4 px</option>
+                  <option value="6">6 px</option>
+                  <option value="10">10 px</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ds-line-style">Çizgi Stili</label>
+                <select id="ds-line-style" class="form-input">
+                  <option value="solid">Düz (───)</option>
+                  <option value="dashed">Kesikli (─ ─ ─)</option>
+                  <option value="dotted">Noktalı (· · · ·)</option>
+                  <option value="dashdot">Çizgi-Nokta (─·─)</option>
+                </select>
+                <input type="checkbox" id="ds-dashed" style="display:none;" />
+              </div>
+            </div>
+            <div class="ds-swatches" role="group" aria-label="Hızlı renk paleti">
+              <button type="button" class="ds-swatch" data-ds-swatch="#8b5cf6" style="background:#8b5cf6;" title="Mor"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#2962ff" style="background:#2962ff;" title="Kobalt Mavi"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#10b981" style="background:#10b981;" title="Zümrüt Yeşil"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#f43f5e" style="background:#f43f5e;" title="Gül Kırmızı"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#f59e0b" style="background:#f59e0b;" title="Amber Sarı"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#38bdf8" style="background:#38bdf8;" title="Camgöbeği"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#ec4899" style="background:#ec4899;" title="Pembe"></button>
+              <button type="button" class="ds-swatch" data-ds-swatch="#e2e8f0" style="background:#e2e8f0;" title="Açık Gri"></button>
+            </div>
+            <div class="ds-row-grid-2" style="margin-top:10px;">
+              <div class="form-group">
+                <label class="form-label" for="ds-opacity">Çizgi Saydamlığı: <span id="ds-opacity-val" class="mono">%100</span></label>
+                <input type="range" id="ds-opacity" min="0.1" max="1" step="0.05" value="1" class="ds-range" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ds-fill-opacity">Dolgu Saydamlığı: <span id="ds-fill-op-val" class="mono">%18</span></label>
+                <input type="range" id="ds-fill-opacity" min="0" max="0.65" step="0.03" value="0.18" class="ds-range" />
+              </div>
+            </div>
+            <div class="ds-check-grid">
+              <label class="ds-chk"><input type="checkbox" id="ds-extend-left" /> Sola Uzat</label>
+              <label class="ds-chk"><input type="checkbox" id="ds-extend-right" /> Sağa Uzat</label>
+              <label class="ds-chk"><input type="checkbox" id="ds-show-midline" /> Orta Çizgi (50%)</label>
+              <label class="ds-chk"><input type="checkbox" id="ds-show-stats" checked /> Fiyat / % / Açı Etiketi</label>
+              <label class="ds-chk"><input type="checkbox" id="ds-locked" /> Çizimi Kilitle</label>
+              <label class="ds-chk" id="ds-fib-rev-wrap" style="display:none;"><input type="checkbox" id="ds-fib-reverse" /> Fib Ters Çevir</label>
+            </div>
+            <div class="form-group" id="ds-fib-wrap" style="display:none;margin-top:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;flex-wrap:wrap;">
+                <label class="form-label" for="ds-fib-levels" style="margin:0;">Fibonacci Seviyeleri</label>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button type="button" class="ds-mini-btn" data-fib-preset="0, 0.236, 0.382, 0.5, 0.618, 0.786, 1">Standart</button>
+                  <button type="button" class="ds-mini-btn" data-fib-preset="0, 0.5, 0.62, 0.705, 0.79, 1">ICT OTE</button>
+                  <button type="button" class="ds-mini-btn" data-fib-preset="0, 0.382, 0.618, 0.786, 0.886, 1, 1.272, 1.618">Harmonik</button>
+                  <button type="button" class="ds-mini-btn" data-fib-preset="0, 0.618, 1, 1.272, 1.618, 2, 2.618">Uzantı</button>
+                </div>
+              </div>
+              <input type="text" id="ds-fib-levels" class="form-input mono" placeholder="0, 0.236, 0.382, 0.5, 0.618, 0.705, 0.786, 1" />
+            </div>
+          </div>
+
+          <!-- SEKME 2: METİN -->
+          <div class="ds-pane" data-ds-pane="text">
             <div class="form-group">
-              <label class="form-label" for="ds-p1-price">1. Nokta Fiyatı</label>
-              <input type="number" step="any" id="ds-p1-price" class="form-input mono" />
+              <label class="form-label" for="ds-label">Etiket / Grafik Notu</label>
+              <input type="text" id="ds-label" class="form-input" maxlength="80" placeholder="Örn: Haftalık Likidite / Destek Bölgesi" />
             </div>
-            <div class="form-group" id="ds-p2-wrap">
-              <label class="form-label" for="ds-p2-price">2. Nokta / SL Fiyatı</label>
-              <input type="number" step="any" id="ds-p2-price" class="form-input mono" />
+            <div class="ds-row-grid-3">
+              <div class="form-group">
+                <label class="form-label" for="ds-text-color">Metin Rengi</label>
+                <input type="color" id="ds-text-color" class="form-input" style="padding:3px;height:36px;" value="#f1f5f9" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ds-font-size">Yazı Boyutu</label>
+                <select id="ds-font-size" class="form-input">
+                  <option value="9">9 px</option>
+                  <option value="10">10 px</option>
+                  <option value="11" selected>11 px</option>
+                  <option value="12">12 px</option>
+                  <option value="14">14 px</option>
+                  <option value="16">16 px</option>
+                  <option value="20">20 px</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ds-text-align">Hizalama</label>
+                <select id="ds-text-align" class="form-input">
+                  <option value="left">Sol</option>
+                  <option value="center" selected>Orta</option>
+                  <option value="right">Sağ</option>
+                </select>
+              </div>
             </div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="ds-p1-logical">1. Bar İndeksi</label>
-              <input type="number" step="1" id="ds-p1-logical" class="form-input mono" />
-            </div>
-            <div class="form-group" id="ds-p2-log-wrap" style="margin-bottom:0;">
-              <label class="form-label" for="ds-p2-logical">2. Bar İndeksi</label>
-              <input type="number" step="1" id="ds-p2-logical" class="form-input mono" />
-            </div>
-            <button type="button" id="ds-snap-last-bar" class="btn btn-secondary" style="height:36px;padding:0 10px;font-size:11.5px;" title="Çizimin bitişini son muma sabitle">Son Muma Sabitle</button>
-          </div>
-          <div class="form-group" id="ds-tp-wrap" style="display:none;">
-            <label class="form-label" for="ds-tp-price">Hedef (TP) Fiyatı</label>
-            <input type="number" step="any" id="ds-tp-price" class="form-input mono" />
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-            <div class="form-group">
-              <label class="form-label" for="ds-color">Renk</label>
-              <input type="color" id="ds-color" class="form-input" style="padding:4px;height:36px;" value="#2962ff" />
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="ds-width">Kalınlık</label>
-              <select id="ds-width" class="form-input">
-                <option value="1">1px</option>
-                <option value="1.5">1.5px</option>
-                <option value="2">2px</option>
-                <option value="3">3px</option>
-                <option value="6">6px</option>
-                <option value="12">12px</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="ds-opacity">Saydamlık</label>
-              <select id="ds-opacity" class="form-input">
-                <option value="1">%100</option>
-                <option value="0.75">%75</option>
-                <option value="0.5">%50</option>
-                <option value="0.35">%35</option>
-                <option value="0.2">%20</option>
-              </select>
+            <div class="ds-check-grid">
+              <label class="ds-chk"><input type="checkbox" id="ds-text-bold" checked /> Kalın (Bold)</label>
+              <label class="ds-chk"><input type="checkbox" id="ds-text-italic" /> İtalik</label>
             </div>
           </div>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;">
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ds-extend-left" /> Sola Uzat</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ds-extend-right" /> Sağa Uzat</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ds-dashed" /> Kesikli Çizgi</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="ds-locked" /> Kilitli</label>
+
+          <!-- SEKME 3: KOORDİNATLAR -->
+          <div class="ds-pane" data-ds-pane="coords">
+            <div id="ds-coords-disabled-note" class="muted-tag" style="display:none;padding:12px;border:1px solid var(--border-hairline);border-radius:8px;margin-bottom:10px;">
+              Varsayılan araç stili düzenleniyor. Koordinat ayarları grafikte seçili bir çizim açıldığında aktif olur.
+            </div>
+            <div id="ds-coords-fields">
+              <div class="ds-row-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="ds-p1-price">1. Nokta Fiyatı</label>
+                  <input type="number" step="any" id="ds-p1-price" class="form-input mono" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ds-p1-logical">1. Bar İndeksi</label>
+                  <input type="number" step="1" id="ds-p1-logical" class="form-input mono" />
+                </div>
+              </div>
+              <div class="ds-row-grid-2" id="ds-p2-row">
+                <div class="form-group" id="ds-p2-wrap">
+                  <label class="form-label" for="ds-p2-price">2. Nokta / SL Fiyatı</label>
+                  <input type="number" step="any" id="ds-p2-price" class="form-input mono" />
+                </div>
+                <div class="form-group" id="ds-p2-log-wrap">
+                  <label class="form-label" for="ds-p2-logical">2. Bar İndeksi</label>
+                  <input type="number" step="1" id="ds-p2-logical" class="form-input mono" />
+                </div>
+              </div>
+              <div class="ds-row-grid-2" id="ds-p3-row" style="display:none;">
+                <div class="form-group">
+                  <label class="form-label" for="ds-p3-price">3. Nokta Fiyatı</label>
+                  <input type="number" step="any" id="ds-p3-price" class="form-input mono" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="ds-p3-logical">3. Bar İndeksi</label>
+                  <input type="number" step="1" id="ds-p3-logical" class="form-input mono" />
+                </div>
+              </div>
+              <div class="form-group" id="ds-tp-wrap" style="display:none;">
+                <label class="form-label" for="ds-tp-price">Hedef (TP) Fiyatı <span id="ds-rr-preview" class="mono positive" style="margin-left:8px;"></span></label>
+                <input type="number" step="any" id="ds-tp-price" class="form-input mono" />
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button type="button" id="ds-snap-last-bar" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">Son Muma Sabitle</button>
+                <button type="button" id="ds-snap-last-price" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">1. Noktayı Son Fiyata Çek</button>
+                <button type="button" id="ds-snap-ohlc" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">Mıknatıs OHLC Hizala</button>
+              </div>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+
+          <!-- SEKME 4: GÖRÜNÜRLÜK & ŞABLONLAR -->
+          <div class="ds-pane" data-ds-pane="vis">
             <div class="form-group">
               <label class="form-label" for="ds-tf-vis">Zaman Dilimi Görünürlüğü</label>
               <select id="ds-tf-vis" class="form-input">
                 <option value="all">Tüm Zaman Dilimleri</option>
                 <option value="intraday">Yalnız Gün İçi (≤ 4sa)</option>
                 <option value="swing">Yalnız Swing (≥ 1sa)</option>
+                <option value="custom">Özel Zaman Dilimleri Seç</option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="ds-label">Etiket / Not</label>
-              <input type="text" id="ds-label" class="form-input" maxlength="40" placeholder="Örn: Haftalık Direnç" />
+            <div id="ds-custom-tf-grid" class="ds-tf-grid" style="display:none;">
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="1m" checked /> 1dk</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="5m" checked /> 5dk</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="15m" checked /> 15dk</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="30m" checked /> 30dk</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="1h" checked /> 1sa</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="4h" checked /> 4sa</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="1d" checked /> 1G</label>
+              <label class="ds-chk"><input type="checkbox" data-ds-tf="1w" checked /> 1H</label>
+            </div>
+            <div style="border-top:1px solid var(--border-hairline);padding-top:12px;margin-top:12px;">
+              <label class="form-label">Kayıtlı Çizim Şablonları</label>
+              <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <select id="ds-tpl-select" class="form-input" style="flex:1;"><option value="">Kayıtlı şablon seçin...</option></select>
+                <button type="button" id="ds-tpl-apply-btn" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">Uygula</button>
+                <button type="button" id="ds-tpl-del-btn" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;color:var(--down);" title="Seçili şablonu sil">Sil</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="ds-tpl-name" class="form-input" placeholder="Yeni şablon adı (Örn: OTE Fib)" maxlength="28" style="flex:1;" />
+                <button type="button" id="ds-tpl-save-btn" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">Kaydet</button>
+              </div>
             </div>
           </div>
-          <div class="form-group" id="ds-fib-wrap" style="display:none;">
-            <label class="form-label" for="ds-fib-levels">Özel Fibonacci Seviyeleri (Virgülle ayrılmış)</label>
-            <input type="text" id="ds-fib-levels" class="form-input mono" placeholder="0, 0.236, 0.382, 0.5, 0.618, 0.705, 0.786, 1" />
-          </div>
-          <div style="border-top:1px solid var(--border-hairline);padding-top:10px;margin-top:6px;margin-bottom:12px;">
-            <label class="form-label">Çizim Şablonları</label>
-            <div style="display:flex;gap:6px;margin-bottom:6px;">
-              <select id="ds-tpl-select" class="form-input" style="flex:1;"><option value="">Kayıtlı şablon seçin...</option></select>
-              <button type="button" id="ds-tpl-apply-btn" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">Uygula</button>
-              <button type="button" id="ds-tpl-del-btn" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;color:var(--down);" title="Seçili şablonu sil">Sil</button>
+
+          <div class="ds-footer">
+            <button type="button" id="ds-save-default-btn" class="btn btn-secondary" style="font-size:11.5px;padding:7px 11px;" title="Bu stili aracın yeni çizimleri için varsayılan yap">Varsayılan Yap</button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="ds-cancel-btn" class="btn btn-secondary">İptal</button>
+              <button type="submit" class="btn btn-primary">Tamam</button>
             </div>
-            <div style="display:flex;gap:6px;">
-              <input type="text" id="ds-tpl-name" class="form-input" placeholder="Yeni şablon adı (Örn: OTE Fib)" maxlength="28" style="flex:1;" />
-              <button type="button" id="ds-tpl-save-btn" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;">Şablon Kaydet</button>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button type="button" class="btn btn-secondary" data-close-modal="drawing-settings-modal">İptal</button>
-            <button type="submit" class="btn btn-primary">Değişiklikleri Uygula</button>
           </div>
         </form>
       </div>

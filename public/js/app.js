@@ -5,7 +5,8 @@ import {
   PLATFORM_CONFIG, STORAGE_KEYS, FEATURE_FLAGS, DEFAULT_PREFS, VALID_ROUTES,
   loadJSON, saveJSON, formatPrice, formatPct, showToast, escapeHtml,
   highlightMatch, downloadCSV, getCurrencySign, formatChartAxisTime,
-  resolveChartShortcutAction, applyExternalJournalConfig
+  resolveChartShortcutAction, applyExternalJournalConfig,
+  buildChartShareUrl, parseChartShareParams
 } from './core/config.js';
 import { AppState, AppActions, AudioEngine, savePrefs, NotifCenter, toggleWatchlistSymbol } from './core/state.js';
 import { DataLayer } from './core/data_layer.js';
@@ -1442,7 +1443,7 @@ function bindAllEvents() {
   cmpBtn?.addEventListener('click', e => {
     e.stopPropagation();
     const normEl = document.getElementById('cmp-pop-norm');
-    if (normEl) normEl.checked = AppState.term.compareNormalized !== false;
+    if (normEl) normEl.checked = Boolean(AppState.prefs?.compareNormalized);
     const visBtn = document.getElementById('btn-compare-toggle-vis');
     const clrBtn = document.getElementById('btn-compare-clear');
     const hasCmp = Boolean(AppState.term.compareSymbol);
@@ -1468,9 +1469,8 @@ function bindAllEvents() {
     openSymbolModal('compare');
   });
   document.getElementById('cmp-pop-norm')?.addEventListener('change', e => {
-    AppState.term.compareNormalized = Boolean(e.target.checked);
-    const chipChk = document.getElementById('cmp-norm-chk');
-    if (chipChk) chipChk.checked = AppState.term.compareNormalized;
+    AppState.prefs.compareNormalized = Boolean(e.target.checked);
+    savePrefs();
     ChartTerminal.renderCompareSeries();
   });
   document.getElementById('btn-compare-toggle-vis')?.addEventListener('click', () => {
@@ -1779,7 +1779,8 @@ function bindAllEvents() {
   });
 
   document.querySelectorAll('#indicators-menu .ind-option').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
       const id = btn.getAttribute('data-ind');
       if (AppState.term.indicators.has(id)) AppState.term.indicators.delete(id);
       else AppState.term.indicators.add(id);
@@ -1868,6 +1869,41 @@ function bindAllEvents() {
         ChartTerminal.loadActiveSymbol();
       }
     });
+  });
+  document.getElementById('btn-sync-mtf-preset')?.addEventListener('click', () => {
+    syncOptsMenu?.classList.remove('open');
+    ChartTerminal.applyMTFQuadPreset();
+  });
+  document.getElementById('btn-sync-apply-sym')?.addEventListener('click', () => {
+    syncOptsMenu?.classList.remove('open');
+    ChartTerminal.applySymbolToAllPanes();
+  });
+  document.getElementById('btn-sync-apply-tf')?.addEventListener('click', () => {
+    syncOptsMenu?.classList.remove('open');
+    ChartTerminal.applyTimeframeToAllPanes();
+  });
+  document.getElementById('btn-sync-fit-all')?.addEventListener('click', () => {
+    syncOptsMenu?.classList.remove('open');
+    ChartTerminal.fitAllPanes();
+  });
+  document.getElementById('sync-opt-drawings')?.addEventListener('change', () => {
+    ChartTerminal.syncHorizontalLevelsToSecondaryPanes?.();
+  });
+  document.getElementById('btn-sync-max-pane')?.addEventListener('click', () => {
+    syncOptsMenu?.classList.remove('open');
+    ChartTerminal.toggleMaximizePane?.();
+  });
+  document.getElementById('btn-sync-share-url')?.addEventListener('click', async () => {
+    syncOptsMenu?.classList.remove('open');
+    const url = buildChartShareUrl(AppState.term, `${window.location.origin}${window.location.pathname}`);
+    try {
+      await navigator.clipboard?.writeText(url);
+      showToast('Paylaşılabilir grafik bağlantısı panoya kopyalandı.', 'success');
+    } catch {
+      const qs = url.slice(url.indexOf('?'));
+      window.history.replaceState(null, '', qs);
+      showToast('Bağlantı adres çubuğuna uygulandı.', 'info');
+    }
   });
 
   document.querySelectorAll('#chart-grid .chart-pane').forEach(pane => {
@@ -2705,6 +2741,15 @@ function bindAllEvents() {
   });
   document.getElementById('draw-edit-label-btn')?.addEventListener('click', () => ChartTerminal.editSelectedDrawingLabel());
   document.getElementById('draw-settings-btn')?.addEventListener('click', () => ChartTerminal.openDrawingSettingsModal());
+  document.getElementById('btn-tool-defaults')?.addEventListener('click', () => {
+    const active = AppState.term.activeTool;
+    const sel = ChartTerminal.getSelectedDrawing();
+    if (sel && (!active || active === 'cursor')) {
+      ChartTerminal.openDrawingSettingsModal(sel.id);
+    } else {
+      ChartTerminal.openDrawingSettingsModal(null, active && active !== 'cursor' ? active : 'trendline');
+    }
+  });
   document.getElementById('draw-alert-btn')?.addEventListener('click', () => {
     const d = ChartTerminal.getSelectedDrawing();
     if (!d) return;
@@ -2716,6 +2761,95 @@ function bindAllEvents() {
   });
   document.getElementById('draw-copy-rr-btn')?.addEventListener('click', () => ChartTerminal.copySelectedRRMetrics());
 
+  const dsTabs = Array.from(document.querySelectorAll('#drawing-settings-modal .ds-tab'));
+  dsTabs.forEach((tab, idx) => {
+    tab.setAttribute('tabindex', tab.classList.contains('active') ? '0' : '-1');
+    tab.addEventListener('click', () => {
+      ChartTerminal.switchDrawingSettingsTab(tab.getAttribute('data-ds-tab') || 'style');
+      dsTabs.forEach(b => b.setAttribute('tabindex', b === tab ? '0' : '-1'));
+    });
+    tab.addEventListener('keydown', e => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % dsTabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + dsTabs.length) % dsTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = dsTabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        const target = dsTabs[nextIdx];
+        ChartTerminal.switchDrawingSettingsTab(target.getAttribute('data-ds-tab') || 'style');
+        dsTabs.forEach(b => b.setAttribute('tabindex', b === target ? '0' : '-1'));
+        target.focus();
+      }
+    });
+  });
+  document.getElementById('drawing-settings-modal')?.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      ChartTerminal.cancelDrawingSettingsModal();
+    }
+  });
+  document.getElementById('ds-cancel-btn')?.addEventListener('click', () => ChartTerminal.cancelDrawingSettingsModal());
+  document.getElementById('ds-close-x')?.addEventListener('click', () => ChartTerminal.cancelDrawingSettingsModal());
+  document.getElementById('ds-save-default-btn')?.addEventListener('click', () => ChartTerminal.saveToolDefaultFromModal());
+  document.querySelectorAll('#drawing-settings-modal .ds-swatch[data-ds-swatch]').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const hex = sw.getAttribute('data-ds-swatch') || '#8b5cf6';
+      const cInp = document.getElementById('ds-color');
+      const hInp = document.getElementById('ds-color-hex');
+      if (cInp) cInp.value = hex;
+      if (hInp) hInp.value = hex;
+      ChartTerminal.previewDrawingSettingsFromModal();
+    });
+  });
+  document.getElementById('ds-color')?.addEventListener('input', e => {
+    const hInp = document.getElementById('ds-color-hex');
+    if (hInp) hInp.value = e.target.value;
+    ChartTerminal.previewDrawingSettingsFromModal();
+  });
+  document.getElementById('ds-color-hex')?.addEventListener('input', e => {
+    const v = String(e.target.value || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      const cInp = document.getElementById('ds-color');
+      if (cInp) cInp.value = v;
+      ChartTerminal.previewDrawingSettingsFromModal();
+    }
+  });
+  document.getElementById('ds-opacity')?.addEventListener('input', e => {
+    const lbl = document.getElementById('ds-opacity-val');
+    if (lbl) lbl.textContent = `%${Math.round(Number(e.target.value) * 100)}`;
+    ChartTerminal.previewDrawingSettingsFromModal();
+  });
+  document.getElementById('ds-fill-opacity')?.addEventListener('input', e => {
+    const lbl = document.getElementById('ds-fill-op-val');
+    if (lbl) lbl.textContent = `%${Math.round(Number(e.target.value) * 100)}`;
+    ChartTerminal.previewDrawingSettingsFromModal();
+  });
+  document.getElementById('ds-line-style')?.addEventListener('change', e => {
+    const dsh = document.getElementById('ds-dashed');
+    if (dsh) dsh.checked = e.target.value !== 'solid';
+    ChartTerminal.previewDrawingSettingsFromModal();
+  });
+  document.getElementById('ds-tf-vis')?.addEventListener('change', e => {
+    const grid = document.getElementById('ds-custom-tf-grid');
+    if (grid) grid.style.display = e.target.value === 'custom' ? 'grid' : 'none';
+    ChartTerminal.previewDrawingSettingsFromModal();
+  });
+  document.querySelectorAll('#drawing-settings-modal [data-fib-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById('ds-fib-levels');
+      if (inp) inp.value = btn.getAttribute('data-fib-preset') || '';
+      ChartTerminal.previewDrawingSettingsFromModal();
+    });
+  });
+  document.getElementById('drawing-settings-form')?.addEventListener('change', e => {
+    if (e.target.id === 'ds-tpl-select' || e.target.id === 'ds-tpl-name') return;
+    ChartTerminal.previewDrawingSettingsFromModal();
+  });
+  ['ds-label', 'ds-fib-levels', 'ds-p1-price', 'ds-p2-price', 'ds-p3-price', 'ds-tp-price'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', () => ChartTerminal.previewDrawingSettingsFromModal());
+  });
   document.getElementById('drawing-settings-form')?.addEventListener('submit', e => {
     e.preventDefault();
     ChartTerminal.saveDrawingSettingsFromModal();
@@ -2733,14 +2867,52 @@ function bindAllEvents() {
     } else if (p1Inp) {
       p1Inp.value = String(lastIdx);
     }
+    ChartTerminal.previewDrawingSettingsFromModal();
     showToast(`Çubuk indeksi son muma (${lastIdx}) sabitlendi.`, 'info');
+  });
+  document.getElementById('ds-snap-last-price')?.addEventListener('click', () => {
+    const bars = AppState.term.bars || [];
+    const last = bars[bars.length - 1];
+    const asset = DataLayer.findAsset(AppState.term.symbol);
+    const dec = asset ? asset.decimals : 2;
+    const p1Inp = document.getElementById('ds-p1-price');
+    if (last && p1Inp) {
+      p1Inp.value = Number(last.close.toFixed(dec));
+      ChartTerminal.previewDrawingSettingsFromModal();
+      showToast(`1. nokta son fiyata (${formatPrice(last.close, dec)}) çekildi.`, 'info');
+    }
+  });
+  document.getElementById('ds-snap-ohlc')?.addEventListener('click', () => {
+    const bars = AppState.term.bars || [];
+    const asset = DataLayer.findAsset(AppState.term.symbol);
+    const dec = asset ? asset.decimals : 2;
+    const snapPair = (pId, lId) => {
+      const pEl = document.getElementById(pId);
+      const lEl = document.getElementById(lId);
+      if (!pEl || !lEl || !pEl.value) return;
+      const idx = Math.max(0, Math.min(bars.length - 1, parseInt(lEl.value, 10) || 0));
+      const b = bars[idx];
+      if (!b) return;
+      const px = parseFloat(pEl.value);
+      const cands = [b.open, b.high, b.low, b.close];
+      let best = b.close, bestD = Infinity;
+      cands.forEach(c => { const dd = Math.abs(c - px); if (dd < bestD) { bestD = dd; best = c; } });
+      pEl.value = Number(best.toFixed(dec));
+    };
+    snapPair('ds-p1-price', 'ds-p1-logical');
+    snapPair('ds-p2-price', 'ds-p2-logical');
+    ChartTerminal.previewDrawingSettingsFromModal();
+    showToast('Noktalar en yakın mum OHLC değerine hizalandı.', 'info');
   });
 
   document.getElementById('draw-dash-btn').addEventListener('click', () => {
     const d = ChartTerminal.getSelectedDrawing();
     if (!d) return;
     ChartTerminal.pushDrawHistory();
-    d.dashed = !d.dashed;
+    const cur = d.lineStyle || (d.dashed ? 'dashed' : 'solid');
+    const next = cur === 'solid' ? 'dashed' : cur === 'dashed' ? 'dotted' : cur === 'dotted' ? 'dashdot' : 'solid';
+    d.lineStyle = next;
+    d.dashed = next !== 'solid';
     ChartTerminal.saveDrawings();
     ChartTerminal.updateStyleBar();
     ChartTerminal.renderDrawings();
@@ -2992,6 +3164,11 @@ function bindAllEvents() {
           ChartTerminal.renderDrawings();
           ChartTerminal.renderObjectTree();
         }
+      }
+      if (e.altKey && e.key === 'Enter' && AppState.route === 'chart' && AppState.term.layout !== '1') {
+        e.preventDefault();
+        ChartTerminal.toggleMaximizePane?.();
+        return;
       }
       return;
     }
@@ -3614,7 +3791,19 @@ async function bootstrap() {
   NotifCenter.render();
   ChartTerminal.renderReplayBookmarksCount();
   renderAuthResearchHub();
+  const shared = parseChartShareParams(window.location.search);
+  if (shared) {
+    if (shared.symbol && DataLayer.findAsset(shared.symbol)) AppState.term.symbol = shared.symbol;
+    if (shared.interval) AppState.term.interval = shared.interval;
+    if (shared.layout) AppState.term.layout = shared.layout;
+    if (!window.location.hash || window.location.hash === '#home') {
+      window.location.hash = '#chart';
+    }
+  }
   handleRouteChange();
+  if (shared?.layout && shared.layout !== '1') {
+    setTimeout(() => ChartTerminal.setLayout?.(shared.layout), 150);
+  }
   FirebaseBridge.init();
 
   DataLayer.fetchCommunityIdeas().then(hasIdeas => {

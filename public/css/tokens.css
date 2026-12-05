@@ -23,69 +23,69 @@
 }
 
 html[data-theme="dark"] {
-  --bg-canvas: #0b0e14;
-  --bg-base: #0b0e14;
-  --bg-chart: #131722;
-  --bg-surface: rgba(17, 23, 36, 0.78);
-  --bg-elevated: rgba(23, 31, 49, 0.86);
-  --bg-hover: rgba(34, 46, 72, 0.76);
-  --bg-input: rgba(13, 18, 30, 0.90);
-  --border-hairline: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.28);
-  --text-primary: #f1f5f9;
-  --text-secondary: #a9b7d0;
-  --text-muted: #72819c;
-  --text-dim: #5e6d87;
-  --accent: #2962ff;
-  --accent-hover: #3b71ff;
-  --accent-soft: rgba(41, 98, 255, 0.16);
-  --up: #089981;
-  --up-soft: rgba(8, 153, 129, 0.16);
-  --down: #f23645;
-  --down-soft: rgba(242, 54, 69, 0.16);
+  --bg-canvas: #06060b;
+  --bg-base: #06060b;
+  --bg-chart: #0b0c12;
+  --bg-surface: rgba(13, 14, 22, 0.86);
+  --bg-elevated: rgba(19, 20, 32, 0.92);
+  --bg-hover: rgba(31, 33, 52, 0.82);
+  --bg-input: rgba(10, 11, 18, 0.94);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(167, 139, 250, 0.28);
+  --text-primary: #f4f5f8;
+  --text-secondary: #a1a7bb;
+  --text-muted: #6e758c;
+  --text-dim: #52586e;
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-soft: rgba(139, 92, 246, 0.16);
+  --up: #10b981;
+  --up-soft: rgba(16, 185, 129, 0.15);
+  --down: #f43f5e;
+  --down-soft: rgba(244, 63, 94, 0.15);
   --warn: #f59e0b;
-  --warn-soft: rgba(245, 158, 11, 0.16);
+  --warn-soft: rgba(245, 158, 11, 0.15);
 
-  /* Refined Subtle 3D-Glass Tokens */
-  --glass-bg: linear-gradient(165deg, rgba(22, 30, 48, 0.80), rgba(13, 18, 30, 0.74));
-  --glass-bg-elev: linear-gradient(165deg, rgba(27, 36, 58, 0.88), rgba(16, 22, 37, 0.82));
-  --glass-border: rgba(148, 163, 184, 0.16);
-  --glass-specular: rgba(255, 255, 255, 0.08);
-  --shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-md: 0 12px 28px rgba(2, 6, 23, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-3d: 0 14px 34px -10px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  /* Obsidian Glass Surface Tokens */
+  --glass-bg: linear-gradient(170deg, rgba(17, 18, 28, 0.88), rgba(10, 11, 18, 0.82));
+  --glass-bg-elev: linear-gradient(170deg, rgba(22, 24, 38, 0.94), rgba(13, 14, 22, 0.88));
+  --glass-border: rgba(255, 255, 255, 0.085);
+  --glass-specular: rgba(255, 255, 255, 0.07);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-3d: 0 20px 44px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  --chart-grid: rgba(148, 163, 184, 0.08);
-  --chart-crosshair: #787b86;
+  --chart-grid: rgba(255, 255, 255, 0.042);
+  --chart-crosshair: #8b5cf6;
 }
 
 html[data-theme="light"] {
-  --bg-canvas: #f4f6fa;
-  --bg-base: #f4f6fa;
+  --bg-canvas: #f5f6fa;
+  --bg-base: #f5f6fa;
   --bg-chart: #ffffff;
-  --bg-surface: rgba(255, 255, 255, 0.86);
-  --bg-elevated: rgba(248, 250, 253, 0.92);
-  --bg-hover: rgba(235, 240, 249, 0.94);
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-elevated: rgba(248, 249, 253, 0.94);
+  --bg-hover: rgba(238, 240, 249, 0.94);
   --bg-input: rgba(255, 255, 255, 0.96);
   --border-hairline: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.18);
+  --border-strong: rgba(109, 40, 217, 0.22);
   --text-primary: #0f172a;
   --text-secondary: #334155;
   --text-muted: #64748b;
   --text-dim: #94a3b8;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: rgba(29, 78, 216, 0.11);
-  --up: #047857;
-  --up-soft: rgba(4, 120, 87, 0.12);
-  --down: #dc2626;
-  --down-soft: rgba(220, 38, 38, 0.12);
+  --accent: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-soft: rgba(109, 40, 217, 0.10);
+  --up: #059669;
+  --up-soft: rgba(5, 150, 105, 0.12);
+  --down: #e11d48;
+  --down-soft: rgba(225, 29, 72, 0.12);
   --warn: #d97706;
   --warn-soft: rgba(217, 119, 6, 0.12);
 
   /* Crisp Institutional Light Glass */
-  --glass-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.90), rgba(244, 247, 252, 0.82));
-  --glass-bg-elev: linear-gradient(165deg, rgba(255, 255, 255, 0.95), rgba(239, 244, 252, 0.88));
+  --glass-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(245, 246, 252, 0.84));
+  --glass-bg-elev: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(240, 242, 252, 0.90));
   --glass-border: rgba(15, 23, 42, 0.10);
   --glass-specular: rgba(255, 255, 255, 0.92);
   --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.90);
@@ -114,12 +114,12 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Calm atmospheric depth behind glass surfaces without gaudy neon blobs */
+/* Signature obsidian cosmic violet eclipse halo behind crisp hairline surfaces */
 html[data-theme="dark"] body {
-  background-color: #0b0e14;
+  background-color: #06060b;
   background-image:
-    radial-gradient(ellipse 75% 45% at 15% 0%, rgba(41, 98, 255, 0.09), transparent 62%),
-    radial-gradient(ellipse 65% 40% at 88% 8%, rgba(14, 165, 233, 0.05), transparent 60%);
+    radial-gradient(ellipse 68% 36% at 50% -8%, rgba(139, 92, 246, 0.24), rgba(109, 40, 217, 0.08) 42%, transparent 72%),
+    radial-gradient(ellipse 46% 30% at 86% 12%, rgba(16, 185, 129, 0.07), transparent 62%);
   background-attachment: fixed;
 }
 

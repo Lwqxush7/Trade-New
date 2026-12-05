@@ -1440,3 +1440,91 @@ export function detectPriceGaps(bars, minPct = 0.08) {
   }
   return gaps.slice(-6);
 }
+
+export function calcParabolicSAR(bars, step = 0.02, maxStep = 0.2) {
+  if (!Array.isArray(bars) || bars.length < 3) return [];
+  const out = [];
+  let isUp = bars[1].close >= bars[0].close;
+  let af = step;
+  let ep = isUp ? Math.max(bars[0].high, bars[1].high) : Math.min(bars[0].low, bars[1].low);
+  let sar = isUp ? bars[0].low : bars[0].high;
+
+  for (let i = 1; i < bars.length; i++) {
+    const b = bars[i];
+    const prev = bars[i - 1];
+    sar = sar + af * (ep - sar);
+    if (isUp) {
+      sar = Math.min(sar, prev.low, i >= 2 ? bars[i - 2].low : prev.low);
+      if (b.low < sar) {
+        isUp = false;
+        sar = ep;
+        ep = b.low;
+        af = step;
+      } else if (b.high > ep) {
+        ep = b.high;
+        af = Math.min(maxStep, af + step);
+      }
+    } else {
+      sar = Math.max(sar, prev.high, i >= 2 ? bars[i - 2].high : prev.high);
+      if (b.high > sar) {
+        isUp = true;
+        sar = ep;
+        ep = b.high;
+        af = step;
+      } else if (b.low < ep) {
+        ep = b.low;
+        af = Math.min(maxStep, af + step);
+      }
+    }
+    out.push({
+      time: b.time,
+      value: Number(sar.toFixed(6)),
+      dir: isUp ? 1 : -1,
+      color: isUp ? '#10b981' : '#f43f5e'
+    });
+  }
+  return out;
+}
+
+export function calcTTMSqueeze(bars, period = 20, bbMult = 2, kcMult = 1.5) {
+  if (!Array.isArray(bars) || bars.length < period + 2) return [];
+  const out = [];
+  for (let i = period - 1; i < bars.length; i++) {
+    const win = bars.slice(i - period + 1, i + 1);
+    const mean = win.reduce((s, b) => s + b.close, 0) / period;
+    const variance = win.reduce((s, b) => s + Math.pow(b.close - mean, 2), 0) / period;
+    const sd = Math.sqrt(variance);
+    const bbUpper = mean + bbMult * sd;
+    const bbLower = mean - bbMult * sd;
+
+    let trSum = 0;
+    let hiMax = -Infinity;
+    let loMin = Infinity;
+    for (let k = 0; k < win.length; k++) {
+      const cur = win[k];
+      const prevClose = (i - period + 1 + k > 0) ? bars[i - period + k].close : cur.open;
+      const tr = Math.max(cur.high - cur.low, Math.abs(cur.high - prevClose), Math.abs(cur.low - prevClose));
+      trSum += tr;
+      if (cur.high > hiMax) hiMax = cur.high;
+      if (cur.low < loMin) loMin = cur.low;
+    }
+    const atr = trSum / period;
+    const kcUpper = mean + kcMult * atr;
+    const kcLower = mean - kcMult * atr;
+    const squeezeOn = bbLower > kcLower && bbUpper < kcUpper;
+    const midline = ((hiMax + loMin) / 2 + mean) / 2;
+    const momentum = bars[i].close - midline;
+
+    out.push({
+      time: bars[i].time,
+      squeezeOn,
+      momentum: Number(momentum.toFixed(6)),
+      bbUpper,
+      bbLower,
+      kcUpper,
+      kcLower
+    });
+  }
+  return out;
+}
+

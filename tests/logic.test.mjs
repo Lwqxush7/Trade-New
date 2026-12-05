@@ -38,7 +38,9 @@ const {
   calcCMF,
   calcROC,
   detectPivotHighLow,
-  detectPriceGaps
+  detectPriceGaps,
+  calcParabolicSAR,
+  calcTTMSqueeze
 } = await import('../public/js/indicator_math.js');
 
 const { evaluateFormula, parseFormulaAST, evaluatePineScript } = await import('../public/js/formula_engine.js');
@@ -73,6 +75,12 @@ const {
   snapAnglePoint,
   resolveChartShortcutAction,
   snapPriceToBarOHLC,
+  normalizeDrawingLineStyle,
+  isDrawingVisibleForTimeframe,
+  findNearestBarForTime,
+  computeBidirectionalRangeSync,
+  buildChartShareUrl,
+  parseChartShareParams,
   FEATURE_FLAGS
 } = await import('../public/js/core/config.js');
 
@@ -426,6 +434,11 @@ test('Supercharts v2 math & indicators: VWMA, HMA, MFI, CMF, ROC, Pivot H/L, Pri
 test('Supercharts v2 config helpers: custom TF, bar resampling, countdown progress, 45° angle snap & shortcuts', () => {
   const tf10 = parseCustomTimeframe('10dk');
   assert.ok(tf10 && tf10.tf === '10m' && tf10.sec === 600 && tf10.custom === true && tf10.baseInterval === '5m');
+  assert.equal(tf10.binanceInterval, null);
+  assert.equal(tf10.binanceInterval || tf10.baseInterval || '1m', '5m');
+
+  const tf7 = parseCustomTimeframe('7m');
+  assert.ok(tf7 && tf7.tf === '7m' && tf7.sec === 420 && tf7.custom === true && tf7.binanceInterval === null && tf7.baseInterval === '1m');
 
   const tf2h = parseCustomTimeframe('2h');
   assert.ok(tf2h && tf2h.tf === '2h' && tf2h.sec === 7200 && tf2h.binanceInterval === '2h');
@@ -462,5 +475,100 @@ test('Supercharts v2 config helpers: custom TF, bar resampling, countdown progre
   assert.deepEqual(resolveChartShortcutAction({ key: 'H', shiftKey: true, inInput: false }, { route: 'chart' }), { type: 'toggleHideDrawings' });
   assert.deepEqual(resolveChartShortcutAction({ key: '0', inInput: false }, { route: 'chart' }), { type: 'resetScale' });
 });
+
+test('Drawing styles & timeframe visibility: normalizeDrawingLineStyle and isDrawingVisibleForTimeframe', () => {
+  assert.equal(normalizeDrawingLineStyle({ lineStyle: 'solid' }), '');
+  assert.equal(normalizeDrawingLineStyle({ lineStyle: 'dashed' }), '6 4');
+  assert.equal(normalizeDrawingLineStyle({ lineStyle: 'dotted' }), '2 3');
+  assert.equal(normalizeDrawingLineStyle({ lineStyle: 'dashdot' }), '9 3 2 3');
+  assert.equal(normalizeDrawingLineStyle({ dashed: true }), '6 4');
+  assert.equal(normalizeDrawingLineStyle({}), '');
+
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'all' }, '1d'), true);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'intraday' }, '15m'), true);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'intraday' }, '10m'), true);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'intraday' }, '1d'), false);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'swing' }, '4h'), true);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'swing' }, '5m'), false);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'custom', customTFs: ['15m', '1h'] }, '15m'), true);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'custom', customTFs: ['15m', '1h'] }, '4h'), false);
+  assert.equal(isDrawingVisibleForTimeframe({ tfVisibility: 'custom', customTFs: ['10m'] }, '10m'), true);
+});
+
+test('Multi-chart bidirectional sync: findNearestBarForTime and computeBidirectionalRangeSync', () => {
+  assert.equal(findNearestBarForTime([], 1000), null);
+  const bars1h = Array.from({ length: 30 }, (_, i) => ({
+    time: 1700000000 + i * 3600,
+    close: 100 + i
+  }));
+  // Exact match
+  assert.equal(findNearestBarForTime(bars1h, bars1h[5].time).close, 105);
+  // In-between snap (<= target)
+  assert.equal(findNearestBarForTime(bars1h, bars1h[5].time + 1800).close, 105);
+  // Before first & after last
+  assert.equal(findNearestBarForTime(bars1h, bars1h[0].time - 500).close, 100);
+  assert.equal(findNearestBarForTime(bars1h, bars1h[29].time + 9999).close, 129);
+
+  // Overlapping 15m -> 1h range sync
+  const bars15m = Array.from({ length: 120 }, (_, i) => ({
+    time: 1700000000 + i * 900,
+    close: 100 + i * 0.25
+  }));
+  const synced = computeBidirectionalRangeSync(bars15m, { from: 40, to: 80 }, bars1h);
+  assert.ok(synced && Number.isFinite(synced.from) && Number.isFinite(synced.to));
+  assert.ok(synced.to > synced.from);
+  // 40 * 900s = 10h (idx ~10), 80 * 900s = 20h (idx ~20)
+  assert.ok(Math.abs(synced.from - 10) <= 1.5, `Expected from near 10, got ${synced.from}`);
+  assert.ok(Math.abs(synced.to - 20) <= 1.5, `Expected to near 20, got ${synced.to}`);
+
+  // Non-overlapping fallback returns finite valid range
+  const farBars = Array.from({ length: 40 }, (_, i) => ({
+    time: 1800000000 + i * 3600,
+    close: 200 + i
+  }));
+  const fallback = computeBidirectionalRangeSync(bars15m, { from: 80, to: 119 }, farBars);
+  assert.ok(fallback && Number.isFinite(fallback.from) && Number.isFinite(fallback.to));
+  assert.ok(fallback.to > fallback.from);
+
+  // Invalid inputs return null
+  assert.equal(computeBidirectionalRangeSync(bars15m, null, bars1h), null);
+  assert.equal(computeBidirectionalRangeSync([bars15m[0]], { from: 0, to: 10 }, bars1h), null);
+});
+
+test('Pro indicators v4: Parabolic SAR & TTM Squeeze calculations', () => {
+  const bars = makeSyntheticBars(90, 100);
+  const psar = calcParabolicSAR(bars);
+  assert.equal(psar.length, bars.length - 1);
+  psar.forEach(pt => {
+    assert.ok(Number.isFinite(pt.value));
+    assert.ok(pt.dir === 1 || pt.dir === -1);
+    assert.ok(pt.color === '#10b981' || pt.color === '#f43f5e');
+  });
+  assert.deepEqual(calcParabolicSAR(bars.slice(0, 2)), []);
+
+  const sqz = calcTTMSqueeze(bars, 20, 2, 1.5);
+  assert.equal(sqz.length, bars.length - 19);
+  sqz.forEach(pt => {
+    assert.equal(typeof pt.squeezeOn, 'boolean');
+    assert.ok(Number.isFinite(pt.momentum));
+    assert.ok(pt.bbUpper >= pt.bbLower);
+    assert.ok(pt.kcUpper >= pt.kcLower);
+  });
+});
+
+test('Shareable chart URL helpers: buildChartShareUrl & parseChartShareParams sanitize input', () => {
+  const url = buildChartShareUrl({ symbol: 'ethusdt<script>', interval: '2h', layout: '4' }, 'https://example.com/');
+  assert.equal(url, 'https://example.com/?sym=ETHUSDTSCRIPT&tf=2h&layout=4#chart');
+
+  const parsed = parseChartShareParams('?sym=solusdt&tf=15m&layout=4');
+  assert.deepEqual(parsed, { symbol: 'SOLUSDT', interval: '15m', layout: '4' });
+
+  const invalidLayout = parseChartShareParams('?sym=BTCUSDT&tf=1h&layout=99');
+  assert.deepEqual(invalidLayout, { symbol: 'BTCUSDT', interval: '1h', layout: null });
+
+  assert.equal(parseChartShareParams(''), null);
+});
+
+
 
 
